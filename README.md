@@ -2,6 +2,40 @@
 
 A new Flutter project.
 
+## Presentacion de aniversario
+
+La tarjeta **Nuestro aniversario** del inicio abre un album conectado a los
+recuerdos del calendario. Cada foto genera un momento; los recuerdos sin foto
+conservan su texto. Se ordenan por fecha y se pueden recargar desde la pantalla.
+Los errores de red o fechas invalidas muestran un aviso y permiten reintentar.
+
+- La fecha compartida con el contador de inicio se configura en
+  `lib/utils/anniversary_progress.dart` (`relationshipStartDate`).
+- No se fija "3 anos": muestra anos y meses cumplidos, dias reales de calendario
+  (incluye bisiestos) y el siguiente aniversario mensual. Se actualiza cada
+  minuto y al volver a la app. Para dias 29/30/31, los meses cortos usan su
+  ultimo dia sin modificar el dia original de los siguientes meses.
+- `AnniversaryPresentation` recibe `startDate` y un `List<AnniversaryMoment>`
+  dinamico con `date`, `title`, `description`, `imageUrl` y `emoji`.
+  `AnniversaryMoment.fromRecuerdos` adapta los datos existentes y todas sus fotos.
+- Paleta configurable con `AnniversaryPalette`: fondo `#F6F1E9`, papel
+  `#FFFCF7`, tinta `#342B27`, terracota `#92583F`, oliva `#58634B`.
+- Incluye swipe tactil/mouse, flechas, parallax, fade-in y escala; respeta
+  la preferencia del sistema para reducir animaciones. En pantallas anchas
+  muestra foto y texto lado a lado; en movil los apila y el texto tiene scroll.
+- Musica opcional: pasar `musicUrl` al widget con una URL HTTPS directa de audio
+  autorizado (no un enlace de Spotify). No hay pista predeterminada ni autoplay.
+  El boton inicia/pausa, repite la pista y el audio se detiene al salir; se
+  pausa al pasar la app a segundo plano. En web el servidor de fotos/audio
+  debe permitir el origen mediante CORS.
+
+Validacion enfocada:
+
+```cmd
+flutter test test/anniversary_test.dart
+flutter analyze lib/models/anniversary_moment.dart lib/utils/anniversary_progress.dart lib/screens/anniversary lib/widgets/anniversary
+```
+
 ## Checklists de las citas
 
 Al crear o editar una cita en el calendario se puede seleccionar un checklist

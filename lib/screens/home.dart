@@ -9,7 +9,9 @@ import '../services/auth_service.dart';
 import '../services/events.dart';
 import '../services/phrases_service.dart';
 import '../utils/colors.dart';
+import '../utils/anniversary_progress.dart';
 import '../widgets/motion/ambient_orbs_background.dart';
+import 'anniversary/anniversary_screen.dart';
 import 'calendar/calendar.dart';
 import 'checklist/checklist_menu_screen.dart';
 import 'coupons/coupons_screen.dart';
@@ -35,7 +37,6 @@ import 'home/widgets/home_mascot_bubble.dart';
 const String _heroImageUrl =
     'https://planes-crud-stack-images-052869941322.s3.us-east-2.amazonaws.com/assets/beso.jpeg';
 
-const _anniversaryDate = (year: 2023, month: 12, day: 18);
 final _weddingUnlockDate = DateTime(2026, 12, 18);
 
 class HomeScreen extends StatefulWidget {
@@ -111,12 +112,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Duration _calcDuration() {
-    final start = DateTime(
-      _anniversaryDate.year,
-      _anniversaryDate.month,
-      _anniversaryDate.day,
-    );
-    return DateTime.now().difference(start);
+    return DateTime.now().difference(relationshipStartDate);
   }
 
   Future<void> _loadSong() async {
@@ -569,8 +565,24 @@ class _HomeScreenState extends State<HomeScreen> {
                             stagger: _kListStagger,
                           ),
                           const SizedBox(height: 14),
-                          HomeWeeklyQuestionsCard(
+                          HomeMenuCard(
                             index: 11,
+                            emoji: '💌',
+                            icon: Icons.auto_awesome_rounded,
+                            title: 'Nuestro aniversario',
+                            subtitle: 'Una historia que crece con nosotros',
+                            destination: const AnniversaryScreen(),
+                            gradientColors: const [
+                              Color(0xFFBD795F),
+                              Color(0xFF784939),
+                            ],
+                            fadeDuration: _kFadeDuration,
+                            slideDuration: _kSlideDuration,
+                            stagger: _kListStagger,
+                          ),
+                          const SizedBox(height: 14),
+                          HomeWeeklyQuestionsCard(
+                            index: 12,
                             fadeDuration: _kFadeDuration,
                             slideDuration: _kSlideDuration,
                             stagger: _kListStagger,
