@@ -4,6 +4,7 @@ import '../../models/anniversary_moment.dart';
 import '../../services/events.dart';
 import '../../utils/anniversary_progress.dart';
 import '../../widgets/anniversary/anniversary_presentation.dart';
+import 'surprise_gifts_screen.dart';
 
 class AnniversaryScreen extends StatefulWidget {
   const AnniversaryScreen({super.key});
@@ -59,6 +60,13 @@ class _AnniversaryScreenState extends State<AnniversaryScreen> {
         foregroundColor: palette.ink,
         title: const Text('Nuestro aniversario'),
         actions: [
+          IconButton(
+            tooltip: 'Regalos sorpresa',
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const SurpriseGiftsScreen()),
+            ),
+            icon: const Icon(Icons.card_giftcard_rounded),
+          ),
           IconButton(
             tooltip: 'Actualizar recuerdos',
             onPressed: _loading ? null : _load,

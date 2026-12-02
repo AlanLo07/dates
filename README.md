@@ -36,6 +36,56 @@ flutter test test/anniversary_test.dart
 flutter analyze lib/models/anniversary_moment.dart lib/utils/anniversary_progress.dart lib/screens/anniversary lib/widgets/anniversary
 ```
 
+## Regalos sorpresa
+
+Desde **Nuestro aniversario**, el boton de regalo de la barra superior abre
+el listado independiente de **Regalos sorpresa**. Ambos integrantes pueden
+crear, editar, eliminar y abrir los regalos; la apertura se comparte.
+
+- Base: `ApiConfig.baseUrl` + `/regalos-sorpresa`, sin duplicar barras.
+  El cliente reutiliza el JWT y la renovacion de la sesion existentes.
+  No envia identidad, IDs generados, campos de estado ni `type: carta`.
+- GET recibe arrays directos y objetos directos. No se cachean ni persisten
+  respuestas o borradores; el servidor debe responder `Cache-Control: no-store`.
+  Al cerrar la sesion se limpia el estado y se cierran las pantallas de regalos.
+- Se pueden guardar mensaje, imagen, instrucciones, enlace HTTPS y cancion
+  (HTTPS o `spotify:track:ID`). El titulo y la pista son publicos.
+- Las fechas se conservan como `dd-mm-yyyy`. Crear o reprogramar requiere un
+  dia futuro en Ciudad de Mexico; el formulario usa UTC-6, sin horario de
+  verano desde 2022, para esa validacion. El servidor sigue siendo la autoridad.
+  Un regalo abierto no permite cambiar su fecha.
+- Solo `bloqueado && canOpen` muestra **Abrir regalo**. PATCH `/{id}/abrir`
+  reemplaza el estado con la respuesta; llegar a la fecha no revela nada.
+  Se consulta cada minuto mientras la pantalla esta activa, al volver a la app,
+  al abrir el detalle y al regresar del formulario. Hay actualizacion manual.
+- Editar un regalo bloqueado no precarga sus secretos ni los envia vacios:
+  cada reemplazo/eliminacion de contenido requiere activarlo expresamente.
+  PUT envia solo cambios y la ultima version consultada. Ante 409 se consulta
+  el regalo y se conserva el formulario hasta una reconciliacion explicita,
+  sin reenvio automatico.
+- Guardar se deshabilita durante la solicitud. Si POST no tiene un resultado
+  confirmado, exige consultar el listado antes de permitir un reintento
+  explicito, porque el endpoint no tiene idempotencia.
+- Eliminar pide confirmacion y solo retira el regalo tras un DELETE 200 valido.
+  Errores HTTP (incluidos 403/404/409/503), de red y de contrato se muestran;
+  un listado fallido no se convierte en una lista vacia.
+- Subir imagen reutiliza `UploadService.pickAndUpload(sensitive: true)`, sin
+  registrar nombres, URLs, cuerpos ni errores con detalles privados. Solicita
+  la URL firmada con JWT y sube a S3 sin JWT; guarda solo la URL final.
+  El bucket es publico: conocer la URL permite acceder al archivo aun si el
+  regalo esta bloqueado. No usar para material confidencial.
+
+El backend/SAM debe desplegar estas rutas y permitir por CORS los metodos
+GET/POST/PUT/DELETE/PATCH y los headers Authorization/Content-Type. Esta
+integracion no despliega AWS ni afirma disponibilidad del endpoint remoto.
+
+Validacion enfocada:
+
+```cmd
+flutter test test/surprise_gifts_test.dart test/surprise_gifts_widget_test.dart
+flutter analyze lib/models/surprise_gift.dart lib/services/surprise_gifts_service.dart lib/services/upload_service.dart lib/screens/anniversary
+```
+
 ## Checklists de las citas
 
 Al crear o editar una cita en el calendario se puede seleccionar un checklist

@@ -18,16 +18,18 @@ class UploadService {
   factory UploadService() => _instance;
   UploadService._internal();
 
-  final String _uploadEndpoint = '${ApiConfig.baseUrl}${ApiConfig.uploadPath}';
+  final String _uploadEndpoint =
+      '${ApiConfig.baseUrl.replaceFirst(RegExp(r'/+$'), '')}${ApiConfig.uploadPath}';
 
   /// Abre el selector de imagen segun la plataforma y sube a S3.
   /// Devuelve la URL publica, o null si el usuario cancelo.
-  Future<String?> pickAndUpload() {
+  Future<String?> pickAndUpload({bool sensitive = false}) {
     return _pickAndUpload(
       picker: platform.pickImage,
       mediaLabel: 'imagen',
       uploadPrefix: 'cita',
       defaultExtension: '.jpg',
+      sensitive: sensitive,
       contentTypes: const {
         '.jpg': 'image/jpeg',
         '.jpeg': 'image/jpeg',
@@ -67,6 +69,7 @@ class UploadService {
     required String uploadPrefix,
     required String defaultExtension,
     required Map<String, String> contentTypes,
+    bool sensitive = false,
   }) async {
     debugPrint(
       '[UploadService] Seleccionando $mediaLabel (${kIsWeb ? "web" : "movil"})...',
@@ -82,9 +85,13 @@ class UploadService {
       }
       bytes = result.bytes;
       fileName = result.name;
-      debugPrint('[UploadService] Archivo: $fileName (${bytes.length} bytes)');
+      if (!sensitive) {
+        debugPrint('[UploadService] Archivo: $fileName (${bytes.length} bytes)');
+      }
     } catch (e, st) {
-      debugPrint('[UploadService] Error al seleccionar $mediaLabel: $e\n$st');
+      debugPrint(sensitive
+          ? '[UploadService] Error al seleccionar: ${e.runtimeType}'
+          : '[UploadService] Error al seleccionar $mediaLabel: $e\n$st');
       rethrow;
     }
 
@@ -104,12 +111,14 @@ class UploadService {
           )
           .timeout(const Duration(seconds: 15));
     } catch (e, st) {
-      debugPrint('[UploadService] Fallo POST presigned: $e\n$st');
+      debugPrint(sensitive
+          ? '[UploadService] Fallo POST presigned: ${e.runtimeType}'
+          : '[UploadService] Fallo POST presigned: $e\n$st');
       rethrow;
     }
 
     debugPrint('   status: ${presignedRes.statusCode}');
-    debugPrint('   body  : ${presignedRes.body}');
+    if (!sensitive) debugPrint('   body  : ${presignedRes.body}');
 
     if (presignedRes.statusCode != 200) {
       throw Exception(
@@ -132,8 +141,10 @@ class UploadService {
     final uploadUrl = responseBody['uploadUrl'] as String?;
     final finalUrl = responseBody['finalUrl'] as String?;
 
-    debugPrint('   uploadUrl: $uploadUrl');
-    debugPrint('   finalUrl : $finalUrl');
+    if (!sensitive) {
+      debugPrint('   uploadUrl: $uploadUrl');
+      debugPrint('   finalUrl : $finalUrl');
+    }
 
     if (uploadUrl == null || finalUrl == null) {
       throw Exception(
@@ -154,12 +165,16 @@ class UploadService {
           )
           .timeout(const Duration(seconds: 60));
     } catch (e, st) {
-      debugPrint('[UploadService] Error PUT S3: $e\n$st');
+      debugPrint(sensitive
+          ? '[UploadService] Error PUT S3: ${e.runtimeType}'
+          : '[UploadService] Error PUT S3: $e\n$st');
       rethrow;
     }
 
     debugPrint('   PUT status: ${putRes.statusCode}');
-    if (putRes.body.isNotEmpty) debugPrint('   PUT body  : ${putRes.body}');
+    if (!sensitive && putRes.body.isNotEmpty) {
+      debugPrint('   PUT body  : ${putRes.body}');
+    }
 
     if (putRes.statusCode != 200 && putRes.statusCode != 204) {
       throw Exception(
@@ -169,7 +184,9 @@ class UploadService {
       );
     }
 
-    debugPrint('[UploadService] Subida completa -> $finalUrl');
+    debugPrint(sensitive
+        ? '[UploadService] Subida completa'
+        : '[UploadService] Subida completa -> $finalUrl');
     return finalUrl;
   }
 
