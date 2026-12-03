@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:ui' show PointerDeviceKind;
+import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -93,12 +94,15 @@ class _AnniversaryPresentationState extends State<AnniversaryPresentation>
 
   Widget _entrance(Widget child) {
     if (_reduceMotion) return child;
-    return child.animate().fadeIn(duration: 650.ms).scale(
-      begin: const Offset(0.96, 0.96),
-      end: const Offset(1, 1),
-      duration: 650.ms,
-      curve: Curves.easeOutCubic,
-    );
+    return child
+        .animate()
+        .fadeIn(duration: 650.ms)
+        .scale(
+          begin: const Offset(0.96, 0.96),
+          end: const Offset(1, 1),
+          duration: 650.ms,
+          curve: Curves.easeOutCubic,
+        );
   }
 
   void _openAlbum() {
@@ -106,7 +110,9 @@ class _AnniversaryPresentationState extends State<AnniversaryPresentation>
     if (albumContext == null) return;
     Scrollable.ensureVisible(
       albumContext,
-      duration: _reduceMotion ? Duration.zero : const Duration(milliseconds: 650),
+      duration: _reduceMotion
+          ? Duration.zero
+          : const Duration(milliseconds: 650),
       curve: Curves.easeInOutCubic,
     );
   }
@@ -156,19 +162,24 @@ class _AnniversaryPresentationState extends State<AnniversaryPresentation>
     final photos = widget.moments.where((m) => m.imageUrl.isNotEmpty).toList();
     final wide = MediaQuery.sizeOf(context).width >= 760;
     final musicUrl = widget.musicUrl;
+    final random = Random();
+    int randomPhoto = random.nextInt(photos.length);
     return Theme(
       data: Theme.of(context).copyWith(
-        textTheme: Theme.of(context).textTheme.apply(
-          bodyColor: _palette.ink,
-          displayColor: _palette.ink,
-        ),
+        textTheme: Theme.of(
+          context,
+        ).textTheme.apply(bodyColor: _palette.ink, displayColor: _palette.ink),
       ),
       child: SingleChildScrollView(
         controller: _scroll,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _hero(progress, photos.isEmpty ? '' : photos.first.imageUrl, wide),
+            _hero(
+              progress,
+              photos.isEmpty ? '' : photos.elementAt(randomPhoto).imageUrl,
+              wide,
+            ),
             Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 1120),
@@ -250,7 +261,10 @@ class _AnniversaryPresentationState extends State<AnniversaryPresentation>
                               style: TextStyle(fontSize: 16, height: 1.8),
                             ),
                             const SizedBox(height: 24),
-                            Icon(Icons.favorite_rounded, color: _palette.accent),
+                            Icon(
+                              Icons.favorite_rounded,
+                              color: _palette.accent,
+                            ),
                           ],
                         ),
                       ),
@@ -357,7 +371,11 @@ class _AnniversaryPresentationState extends State<AnniversaryPresentation>
                   const Text(
                     'Un momento a la vez. Una historia muy nuestra.',
                     textAlign: TextAlign.center,
-                    style: TextStyle(color: Colors.white, fontSize: 16, height: 1.6),
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 16,
+                      height: 1.6,
+                    ),
                   ),
                   const SizedBox(height: 48),
                   IconButton(
@@ -426,7 +444,8 @@ class _AnniversaryPresentationState extends State<AnniversaryPresentation>
                   return AnimatedBuilder(
                     animation: _pages,
                     builder: (context, _) {
-                      final page = _pages.hasClients &&
+                      final page =
+                          _pages.hasClients &&
                               _pages.position.hasContentDimensions
                           ? (_pages.page ?? _index.toDouble())
                           : _index.toDouble();
@@ -640,7 +659,9 @@ class _MusicButtonState extends State<_MusicButton>
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
-        content: Text('No se pudo reproducir la música. Revisa la URL y su acceso.'),
+        content: Text(
+          'No se pudo reproducir la música. Revisa la URL y su acceso.',
+        ),
       ),
     );
   }
@@ -702,7 +723,9 @@ class _MusicButtonState extends State<_MusicButton>
                 child: CircularProgressIndicator(strokeWidth: 2),
               )
             : Icon(playing ? Icons.pause_rounded : Icons.music_note_rounded),
-        label: Text(playing ? 'Pausar nuestra música' : 'Escuchar nuestra música'),
+        label: Text(
+          playing ? 'Pausar nuestra música' : 'Escuchar nuestra música',
+        ),
       );
     },
   );
