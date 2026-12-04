@@ -223,7 +223,10 @@ class _NotesboardScreenState extends State<NotesboardScreen> {
                           ),
                         ),
                         padding: const EdgeInsets.all(12),
-                        child: Text(emoji, style: const TextStyle(fontSize: 28)),
+                        child: Text(
+                          emoji,
+                          style: const TextStyle(fontSize: 28),
+                        ),
                       ),
                     ),
                   )
@@ -257,11 +260,7 @@ class _NotesboardScreenState extends State<NotesboardScreen> {
     return Scaffold(
       backgroundColor: AppColors.lavanda,
       body: AmbientOrbsBackground(
-        colors: const [
-          Color(0xFFD8C9E7),
-          Color(0xFFA9D1DF),
-          Color(0xFFF8BBD0),
-        ],
+        colors: const [Color(0xFFD8C9E7), Color(0xFFA9D1DF), Color(0xFFF8BBD0)],
         child: SafeArea(
           child: Column(
             children: [
@@ -269,11 +268,14 @@ class _NotesboardScreenState extends State<NotesboardScreen> {
                 backgroundColor: Colors.transparent,
                 elevation: 0,
                 leading: IconButton(
-                  icon: const Icon(Icons.arrow_back_rounded, color: Colors.black),
+                  icon: const Icon(
+                    Icons.arrow_back_rounded,
+                    color: AppColors.primary,
+                  ),
                   onPressed: () => Navigator.pop(context),
                 ),
                 title: const Text(
-                  'Pizarró de Notas',
+                  'Pizarrón de Notas',
                   style: TextStyle(
                     color: Colors.black,
                     fontWeight: FontWeight.bold,
@@ -284,114 +286,112 @@ class _NotesboardScreenState extends State<NotesboardScreen> {
               ),
               Expanded(
                 child: _isLoading
-                    ? const Center(
-                        child: CircularProgressIndicator(),
-                      )
+                    ? const Center(child: CircularProgressIndicator())
                     : _notes.isEmpty
-                        ? Center(
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                const Text(
-                                  '📝',
-                                  style: TextStyle(fontSize: 64),
-                                ),
-                                const SizedBox(height: 16),
-                                const Text(
-                                  'No hay notas aún',
-                                  style: TextStyle(
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                                const SizedBox(height: 8),
-                                const Text(
-                                  '¡Sé el primero en dejar una nota!',
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    color: Colors.grey,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          )
-                        : RefreshIndicator(
-                            onRefresh: _loadNotes,
-                            child: ListView.builder(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 16,
-                                vertical: 12,
+                    ? Center(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            const Text('📝', style: TextStyle(fontSize: 64)),
+                            const SizedBox(height: 16),
+                            const Text(
+                              'No hay notas aún',
+                              style: TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.w600,
                               ),
-                              itemCount: _notes.length,
-                              itemBuilder: (context, index) {
-                                final note = _notes[index];
-                                return Padding(
-                                  padding: const EdgeInsets.only(bottom: 12),
-                                  child: GestureDetector(
-                                    onLongPress: () => _deleteNote(note.id),
-                                    child: Container(
-                                      decoration: BoxDecoration(
-                                        color: Colors.white.withOpacity(0.9),
-                                        borderRadius: BorderRadius.circular(12),
-                                        boxShadow: [
-                                          BoxShadow(
-                                            color: Colors.black.withOpacity(0.1),
-                                            blurRadius: 8,
-                                            offset: const Offset(0, 4),
-                                          ),
-                                        ],
+                            ),
+                            const SizedBox(height: 8),
+                            const Text(
+                              '¡Sé el primero en dejar una nota!',
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: Colors.grey,
+                              ),
+                            ),
+                          ],
+                        ),
+                      )
+                    : RefreshIndicator(
+                        onRefresh: _loadNotes,
+                        child: ListView.builder(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 12,
+                          ),
+                          itemCount: _notes.length,
+                          itemBuilder: (context, index) {
+                            final note = _notes[index];
+                            return Padding(
+                              padding: const EdgeInsets.only(bottom: 12),
+                              child: GestureDetector(
+                                onLongPress: () => _deleteNote(note.id),
+                                child: Container(
+                                  decoration: BoxDecoration(
+                                    color: Colors.white.withOpacity(0.9),
+                                    borderRadius: BorderRadius.circular(12),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: Colors.black.withOpacity(0.1),
+                                        blurRadius: 8,
+                                        offset: const Offset(0, 4),
                                       ),
-                                      padding: const EdgeInsets.all(16),
-                                      child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                    ],
+                                  ),
+                                  padding: const EdgeInsets.all(16),
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Row(
                                         children: [
-                                          Row(
-                                            children: [
-                                              Text(
-                                                note.emoji,
-                                                style: const TextStyle(fontSize: 24),
-                                              ),
-                                              const SizedBox(width: 12),
-                                              Expanded(
-                                                child: Column(
-                                                  crossAxisAlignment:
-                                                      CrossAxisAlignment.start,
-                                                  children: [
-                                                    Text(
-                                                      note.author,
-                                                      style: const TextStyle(
-                                                        fontWeight: FontWeight.bold,
-                                                        fontSize: 16,
-                                                      ),
-                                                    ),
-                                                    Text(
-                                                      _formatDate(note.createdAt),
-                                                      style: const TextStyle(
-                                                        color: Colors.grey,
-                                                        fontSize: 12,
-                                                      ),
-                                                    ),
-                                                  ],
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                          const SizedBox(height: 12),
                                           Text(
-                                            note.message,
+                                            note.emoji,
                                             style: const TextStyle(
-                                              fontSize: 14,
-                                              height: 1.5,
+                                              fontSize: 24,
+                                            ),
+                                          ),
+                                          const SizedBox(width: 12),
+                                          Expanded(
+                                            child: Column(
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.start,
+                                              children: [
+                                                Text(
+                                                  note.author,
+                                                  style: const TextStyle(
+                                                    fontWeight: FontWeight.bold,
+                                                    fontSize: 16,
+                                                  ),
+                                                ),
+                                                Text(
+                                                  _formatDate(note.createdAt),
+                                                  style: const TextStyle(
+                                                    color: Colors.grey,
+                                                    fontSize: 12,
+                                                  ),
+                                                ),
+                                              ],
                                             ),
                                           ),
                                         ],
                                       ),
-                                    ).animate().fadeIn().slideY(begin: 0.2),
+                                      const SizedBox(height: 12),
+                                      Text(
+                                        note.message,
+                                        style: const TextStyle(
+                                          fontSize: 14,
+                                          height: 1.5,
+                                        ),
+                                      ),
+                                    ],
                                   ),
-                                );
-                              },
-                            ),
-                          ),
+                                ).animate().fadeIn().slideY(begin: 0.2),
+                              ),
+                            );
+                          },
+                        ),
+                      ),
               ),
             ],
           ),
@@ -448,10 +448,16 @@ class _NotesboardScreenState extends State<NotesboardScreen> {
                     border: Border.all(color: Colors.grey),
                     borderRadius: BorderRadius.circular(8),
                   ),
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 16,
+                  ),
                   child: Row(
                     children: [
-                      Text(_selectedEmoji, style: const TextStyle(fontSize: 24)),
+                      Text(
+                        _selectedEmoji,
+                        style: const TextStyle(fontSize: 24),
+                      ),
                       const SizedBox(width: 12),
                       const Text(
                         'Selecciona un emoji',

@@ -19,7 +19,7 @@ class NotesboardApiException implements Exception {
 class NotesboardService {
   NotesboardService();
 
-  final String _baseUrl = ApiConfig.baseUrl + '/api/notesboard';
+  final String _baseUrl = ApiConfig.baseUrl + '/notesboard';
 
   static const Map<String, String> _headers = {
     'Content-Type': 'application/json',
@@ -28,10 +28,13 @@ class NotesboardService {
   Uri _uri(String path) => Uri.parse('$_baseUrl$path');
 
   dynamic _decode(http.Response response) {
-    final dynamic data = response.body.isEmpty ? <String, dynamic>{} : jsonDecode(response.body);
+    final dynamic data = response.body.isEmpty
+        ? <String, dynamic>{}
+        : jsonDecode(response.body);
     if (response.statusCode < 200 || response.statusCode >= 300) {
       final message = data is Map
-          ? (data['error'] ?? data['message'] ?? 'Error en Notesboard API').toString()
+          ? (data['error'] ?? data['message'] ?? 'Error en Notesboard API')
+                .toString()
           : 'Error en Notesboard API';
       throw NotesboardApiException(message, response.statusCode);
     }
@@ -55,9 +58,13 @@ class NotesboardService {
     debugPrint('🔵 [NotesboardService] getAllNotes: GET iniciado');
     final uri = author != null ? _uri('?author=$author') : _uri('');
     final response = await http.get(uri, headers: _headers);
-    debugPrint('⚪️ [NotesboardService] getAllNotes: respuesta HTTP ${response.statusCode}');
+    debugPrint(
+      '⚪️ [NotesboardService] getAllNotes: respuesta HTTP ${response.statusCode}',
+    );
     final notes = _notesFromResponse(_decode(response));
-    debugPrint('🟢 [NotesboardService] getAllNotes: parseadas ${notes.length} notas');
+    debugPrint(
+      '🟢 [NotesboardService] getAllNotes: parseadas ${notes.length} notas',
+    );
     return notes;
   }
 
@@ -65,7 +72,9 @@ class NotesboardService {
   Future<NotesboardNote> getNoteById(String id) async {
     debugPrint('🔵 [NotesboardService] getNoteById: GET iniciado (id: $id)');
     final response = await http.get(_uri('/$id'), headers: _headers);
-    debugPrint('⚪️ [NotesboardService] getNoteById: respuesta HTTP ${response.statusCode}');
+    debugPrint(
+      '⚪️ [NotesboardService] getNoteById: respuesta HTTP ${response.statusCode}',
+    );
     final data = _decode(response);
     final note = NotesboardNote.fromJson(Map<String, dynamic>.from(data));
     debugPrint('🟢 [NotesboardService] getNoteById: nota obtenida');
@@ -86,7 +95,9 @@ class NotesboardService {
     });
     debugPrint('📤 [NotesboardService] createNote: enviando body: $body');
     final response = await http.post(_uri(''), headers: _headers, body: body);
-    debugPrint('⚪️ [NotesboardService] createNote: respuesta HTTP ${response.statusCode}');
+    debugPrint(
+      '⚪️ [NotesboardService] createNote: respuesta HTTP ${response.statusCode}',
+    );
     final data = _decode(response);
     debugPrint('🟢 [NotesboardService] createNote: nota creada');
     return NotesboardNote(
@@ -111,8 +122,14 @@ class NotesboardService {
       if (emoji != null) 'emoji': emoji,
     });
     debugPrint('📤 [NotesboardService] updateNote: enviando body: $body');
-    final response = await http.put(_uri('/$id'), headers: _headers, body: body);
-    debugPrint('⚪️ [NotesboardService] updateNote: respuesta HTTP ${response.statusCode}');
+    final response = await http.put(
+      _uri('/$id'),
+      headers: _headers,
+      body: body,
+    );
+    debugPrint(
+      '⚪️ [NotesboardService] updateNote: respuesta HTTP ${response.statusCode}',
+    );
     _decode(response);
     debugPrint('🟢 [NotesboardService] updateNote: nota actualizada');
     return getNoteById(id);
@@ -122,7 +139,9 @@ class NotesboardService {
   Future<void> deleteNote(String id) async {
     debugPrint('🔵 [NotesboardService] deleteNote: DELETE iniciado (id: $id)');
     final response = await http.delete(_uri('/$id'), headers: _headers);
-    debugPrint('⚪️ [NotesboardService] deleteNote: respuesta HTTP ${response.statusCode}');
+    debugPrint(
+      '⚪️ [NotesboardService] deleteNote: respuesta HTTP ${response.statusCode}',
+    );
     _decode(response);
     debugPrint('🟢 [NotesboardService] deleteNote: nota eliminada');
   }

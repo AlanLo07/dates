@@ -513,7 +513,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             index: 8,
                             emoji: '📝',
                             icon: Icons.note_rounded,
-                            title: 'Pizarró de Notas',
+                            title: 'Pizarrón de Notas',
                             subtitle: 'Dejar notas, recordatorios y mensajes',
                             destination: const NotesboardScreen(),
                             gradientColors: const [
