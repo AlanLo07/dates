@@ -29,8 +29,8 @@ import 'home/widgets/song_editor_sheet.dart';
 import 'memories/memories.dart';
 import 'phrases/type_phrases.dart';
 import 'plans/input.dart';
-import 'spotify/spotify_explorer_screen.dart';
 import 'wedding/wedding.dart';
+import 'notesboard_screen.dart';
 
 import 'home/widgets/home_mascot_bubble.dart';
 
@@ -511,14 +511,14 @@ class _HomeScreenState extends State<HomeScreen> {
                           const SizedBox(height: 14),
                           HomeMenuCard(
                             index: 8,
-                            emoji: '🎧',
-                            icon: Icons.headphones_rounded,
-                            title: 'Spotify',
-                            subtitle: 'Busca música y controla la reproducción',
-                            destination: const SpotifyExplorerScreen(),
+                            emoji: '📝',
+                            icon: Icons.note_rounded,
+                            title: 'Pizarró de Notas',
+                            subtitle: 'Dejar notas, recordatorios y mensajes',
+                            destination: const NotesboardScreen(),
                             gradientColors: const [
-                              Color(0xFF9BE8B0),
-                              Color(0xFF1DB954),
+                              Color(0xFFE8D5F2),
+                              Color(0xFFC4B5D1),
                             ],
                             fadeDuration: _kFadeDuration,
                             slideDuration: _kSlideDuration,
