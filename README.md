@@ -9,6 +9,13 @@ recuerdos del calendario. Cada foto genera un momento; los recuerdos sin foto
 conservan su texto. Se ordenan por fecha y se pueden recargar desde la pantalla.
 Los errores de red o fechas invalidas muestran un aviso y permiten reintentar.
 
+- Incluye una linea del tiempo cronologica de recuerdos y eventos importantes,
+  agrupada por ano y filtrable por tipo. Cada recuerdo aparece una sola vez,
+  aunque tenga varias fotos. No incluye cartas ni citas. Marca los hitos de hoy
+  y los futuros; alterna tarjetas en escritorio y usa un eje lateral en movil.
+  La carga reutiliza la cache de eventos para obtener ambos tipos con un GET.
+- El album en cuadricula permanece al final y muestra las fotos de los
+  recuerdos del calendario; permite ampliarlas y muestra un estado vacio.
 - La fecha compartida con el contador de inicio se configura en
   `lib/utils/anniversary_progress.dart` (`relationshipStartDate`).
 - No se fija "3 anos": muestra anos y meses cumplidos, dias reales de calendario
@@ -18,6 +25,8 @@ Los errores de red o fechas invalidas muestran un aviso y permiten reintentar.
 - `AnniversaryPresentation` recibe `startDate` y un `List<AnniversaryMoment>`
   dinamico con `date`, `title`, `description`, `imageUrl` y `emoji`.
   `AnniversaryMoment.fromRecuerdos` adapta los datos existentes y todas sus fotos.
+  El parametro `timeline` recibe `List<AnniversaryTimelineEntry>`;
+  `fromCalendar` combina solo recuerdos y eventos con fechas validas.
 - Paleta configurable con `AnniversaryPalette`: fondo `#F6F1E9`, papel
   `#FFFCF7`, tinta `#342B27`, terracota `#92583F`, oliva `#58634B`.
 - Incluye swipe tactil/mouse, flechas, parallax, fade-in y escala; respeta
@@ -33,7 +42,7 @@ Validacion enfocada:
 
 ```cmd
 flutter test test/anniversary_test.dart
-flutter analyze lib/models/anniversary_moment.dart lib/utils/anniversary_progress.dart lib/screens/anniversary lib/widgets/anniversary
+flutter analyze lib/models/anniversary_moment.dart lib/models/anniversary_timeline_entry.dart lib/utils/anniversary_progress.dart lib/screens/anniversary lib/widgets/anniversary
 ```
 
 ## Regalos sorpresa

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../models/anniversary_moment.dart';
+import '../../models/anniversary_timeline_entry.dart';
 import '../../services/events.dart';
 import '../../utils/anniversary_progress.dart';
 import '../../widgets/anniversary/anniversary_presentation.dart';
@@ -16,6 +17,7 @@ class AnniversaryScreen extends StatefulWidget {
 class _AnniversaryScreenState extends State<AnniversaryScreen> {
   final _events = EventService();
   List<AnniversaryMoment> _moments = const [];
+  List<AnniversaryTimelineEntry> _timeline = const [];
   bool _loading = true;
   String? _error;
 
@@ -32,10 +34,16 @@ class _AnniversaryScreenState extends State<AnniversaryScreen> {
     });
     try {
       final recuerdos = await _events.getRecuerdos(forceRefresh: true);
+      final eventos = await _events.getEventos();
       final moments = AnniversaryMoment.fromRecuerdos(recuerdos);
+      final timeline = AnniversaryTimelineEntry.fromCalendar(
+        recuerdos: recuerdos,
+        eventos: eventos,
+      );
       if (!mounted) return;
       setState(() {
         _moments = moments;
+        _timeline = timeline;
         _loading = false;
       });
     } catch (error) {
@@ -43,8 +51,8 @@ class _AnniversaryScreenState extends State<AnniversaryScreen> {
       if (!mounted) return;
       setState(() {
         _error = error is FormatException
-            ? 'Un recuerdo tiene una fecha inválida. Revísala en el calendario.'
-            : 'No pudimos cargar sus recuerdos. Inténtalo de nuevo.';
+            ? 'Un recuerdo o evento tiene una fecha inválida. Revísala en el calendario.'
+            : 'No pudimos cargar sus recuerdos y eventos. Inténtalo de nuevo.';
         _loading = false;
       });
     }
@@ -68,7 +76,7 @@ class _AnniversaryScreenState extends State<AnniversaryScreen> {
             icon: const Icon(Icons.card_giftcard_rounded),
           ),
           IconButton(
-            tooltip: 'Actualizar recuerdos',
+            tooltip: 'Actualizar recuerdos y eventos',
             onPressed: _loading ? null : _load,
             icon: const Icon(Icons.refresh_rounded),
           ),
@@ -95,6 +103,7 @@ class _AnniversaryScreenState extends State<AnniversaryScreen> {
           : AnniversaryPresentation(
               startDate: relationshipStartDate,
               moments: _moments,
+              timeline: _timeline,
               palette: palette,
             ),
     );

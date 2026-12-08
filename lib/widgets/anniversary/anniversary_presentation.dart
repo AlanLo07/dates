@@ -8,6 +8,7 @@ import 'package:intl/intl.dart';
 import 'package:just_audio/just_audio.dart';
 
 import '../../models/anniversary_moment.dart';
+import '../../models/anniversary_timeline_entry.dart';
 import '../../utils/anniversary_progress.dart';
 
 class AnniversaryPalette {
@@ -29,6 +30,7 @@ class AnniversaryPalette {
 class AnniversaryPresentation extends StatefulWidget {
   final DateTime startDate;
   final List<AnniversaryMoment> moments;
+  final List<AnniversaryTimelineEntry> timeline;
   final AnniversaryPalette palette;
   final String? musicUrl;
   final DateTime? now;
@@ -37,6 +39,7 @@ class AnniversaryPresentation extends StatefulWidget {
     super.key,
     required this.startDate,
     required this.moments,
+    this.timeline = const [],
     this.palette = const AnniversaryPalette(),
     this.musicUrl,
     this.now,
@@ -54,6 +57,7 @@ class _AnniversaryPresentationState extends State<AnniversaryPresentation>
   final _albumKey = GlobalKey();
   Timer? _clock;
   int _index = 0;
+  AnniversaryEntryKind? _timelineFilter;
 
   AnniversaryPalette get _palette => widget.palette;
   bool get _reduceMotion => MediaQuery.disableAnimationsOf(context);
@@ -162,8 +166,7 @@ class _AnniversaryPresentationState extends State<AnniversaryPresentation>
     final photos = widget.moments.where((m) => m.imageUrl.isNotEmpty).toList();
     final wide = MediaQuery.sizeOf(context).width >= 760;
     final musicUrl = widget.musicUrl;
-    final random = Random();
-    int randomPhoto = random.nextInt(photos.length);
+    final randomPhoto = photos.isEmpty ? 0 : Random().nextInt(photos.length);
     return Theme(
       data: Theme.of(context).copyWith(
         textTheme: Theme.of(
@@ -281,6 +284,10 @@ class _AnniversaryPresentationState extends State<AnniversaryPresentation>
                           label: const Text('Volver a nuestros momentos'),
                         ),
                       ),
+                      const SizedBox(height: 48),
+                      _timeline(progress.today),
+                      const SizedBox(height: 64),
+                      _photoGallery(photos, wide),
                       const SizedBox(height: 48),
                     ],
                   ),
@@ -495,6 +502,429 @@ class _AnniversaryPresentationState extends State<AnniversaryPresentation>
           ),
         ],
       ],
+    );
+  }
+
+  Widget _photoGallery(List<AnniversaryMoment> photos, bool wide) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _eyebrow('03 / Fotos de nuestro calendario'),
+        const SizedBox(height: 16),
+        _heading('Nuestros recuerdos en imágenes.', size: wide ? 38 : 32),
+        const SizedBox(height: 12),
+        const Text(
+          'Las fotos que guardamos en cada recuerdo del calendario.',
+          textAlign: TextAlign.center,
+          style: TextStyle(height: 1.6),
+        ),
+        const SizedBox(height: 28),
+        if (photos.isEmpty)
+          Container(
+            padding: const EdgeInsets.all(32),
+            color: _palette.paper,
+            child: const Column(
+              children: [
+                Icon(Icons.photo_library_outlined, size: 48),
+                SizedBox(height: 16),
+                Text(
+                  'Todavía no hay fotos para mostrar.\nAgrega fotos a tus recuerdos en el calendario y aparecerán aquí.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(height: 1.6),
+                ),
+              ],
+            ),
+          )
+        else
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final columns = constraints.maxWidth >= 900
+                  ? 4
+                  : constraints.maxWidth >= 560
+                  ? 3
+                  : 2;
+              return GridView.builder(
+                key: const ValueKey('anniversary-photo-gallery'),
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                itemCount: photos.length,
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: columns,
+                  crossAxisSpacing: 12,
+                  mainAxisSpacing: 12,
+                  childAspectRatio: 0.82,
+                ),
+                itemBuilder: (context, index) {
+                  final photo = photos[index];
+                  return Semantics(
+                    button: true,
+                    label:
+                        '${photo.title}, ${DateFormat('dd / MM / yyyy').format(photo.date)}',
+                    child: InkWell(
+                      key: ValueKey('anniversary-gallery-photo-$index'),
+                      onTap: () => _showGalleryPhoto(photo),
+                      borderRadius: BorderRadius.circular(12),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(12),
+                        child: Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            _MomentPhoto(url: photo.imageUrl, palette: _palette),
+                            Positioned(
+                              left: 0,
+                              right: 0,
+                              bottom: 0,
+                              child: DecoratedBox(
+                                decoration: BoxDecoration(
+                                  gradient: LinearGradient(
+                                    begin: Alignment.bottomCenter,
+                                    end: Alignment.topCenter,
+                                    colors: [
+                                      Colors.black.withValues(alpha: 0.75),
+                                      Colors.transparent,
+                                    ],
+                                  ),
+                                ),
+                                child: Padding(
+                                  padding: const EdgeInsets.fromLTRB(
+                                    12,
+                                    28,
+                                    12,
+                                    12,
+                                  ),
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Text(
+                                        photo.title,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(
+                                          color: Colors.white,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 4),
+                                      Text(
+                                        DateFormat(
+                                          'dd / MM / yyyy',
+                                        ).format(photo.date),
+                                        style: const TextStyle(
+                                          color: Colors.white70,
+                                          fontSize: 12,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              );
+            },
+          ),
+      ],
+    );
+  }
+
+  Widget _timeline(DateTime today) {
+    final entries = widget.timeline
+        .where((entry) => _timelineFilter == null || entry.kind == _timelineFilter)
+        .toList(growable: false);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _eyebrow('02 / Un hilo que nos une'),
+        const SizedBox(height: 16),
+        _heading('Nuestra línea del tiempo.'),
+        const SizedBox(height: 12),
+        const Text(
+          'Lo que vivimos y lo que nos espera, un hito a la vez.',
+          textAlign: TextAlign.center,
+          style: TextStyle(height: 1.6),
+        ),
+        const SizedBox(height: 24),
+        Wrap(
+          alignment: WrapAlignment.center,
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final filter in <AnniversaryEntryKind?>[
+              null,
+              AnniversaryEntryKind.memory,
+              AnniversaryEntryKind.event,
+            ])
+              ChoiceChip(
+                label: Text(
+                  filter == null
+                      ? 'Todos'
+                      : filter == AnniversaryEntryKind.memory
+                      ? 'Recuerdos'
+                      : 'Eventos',
+                ),
+                selected: _timelineFilter == filter,
+                onSelected: (_) => setState(() => _timelineFilter = filter),
+                selectedColor: _palette.accent.withValues(alpha: 0.15),
+              ),
+          ],
+        ),
+        const SizedBox(height: 32),
+        if (entries.isEmpty)
+          Container(
+            padding: const EdgeInsets.all(32),
+            color: _palette.paper,
+            child: Text(
+              widget.timeline.isEmpty
+                  ? 'Nuestra historia está por dibujarse.\nAgrega recuerdos o eventos importantes en el calendario.'
+                  : 'No hay ${_timelineFilter == AnniversaryEntryKind.memory ? 'recuerdos' : 'eventos'} en esta línea del tiempo.',
+              textAlign: TextAlign.center,
+              style: const TextStyle(height: 1.6),
+            ),
+          )
+        else
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final alternating = constraints.maxWidth >= 700;
+              return Column(
+                key: const ValueKey('anniversary-timeline'),
+                children: [
+                  for (var index = 0; index < entries.length; index++) ...[
+                    if (index == 0 ||
+                        entries[index - 1].date.year != entries[index].date.year)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 20),
+                        child: Align(
+                          alignment: alternating
+                              ? Alignment.center
+                              : Alignment.centerLeft,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 8,
+                            ),
+                            decoration: BoxDecoration(
+                              color: _palette.ink,
+                              borderRadius: BorderRadius.circular(24),
+                            ),
+                            child: Text(
+                              '${entries[index].date.year}',
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    _timelineRow(
+                      entries[index],
+                      today,
+                      alternating: alternating,
+                      left: index.isEven,
+                    ),
+                  ],
+                ],
+              );
+            },
+          ),
+      ],
+    );
+  }
+
+  Widget _timelineRow(
+    AnniversaryTimelineEntry entry,
+    DateTime today, {
+    required bool alternating,
+    required bool left,
+  }) {
+    final memory = entry.kind == AnniversaryEntryKind.memory;
+    final color = memory ? _palette.accent : _palette.olive;
+    final date = DateTime.utc(entry.date.year, entry.date.month, entry.date.day);
+    final upcoming = date.isAfter(today);
+    final isToday = date == today;
+    final card = Padding(
+      padding: const EdgeInsets.only(bottom: 24),
+      child: _entrance(
+        Container(
+          width: double.infinity,
+          clipBehavior: Clip.antiAlias,
+          decoration: BoxDecoration(
+            color: _palette.paper,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: color.withValues(alpha: 0.25)),
+            boxShadow: [
+              BoxShadow(
+                color: color.withValues(alpha: 0.08),
+                blurRadius: 20,
+                offset: const Offset(0, 8),
+              ),
+            ],
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (entry.imageUrls.isNotEmpty)
+                SizedBox(
+                  height: 180,
+                  child: _MomentPhoto(
+                    url: entry.imageUrls.first,
+                    palette: _palette,
+                  ),
+                ),
+              Padding(
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Wrap(
+                      spacing: 12,
+                      runSpacing: 8,
+                      children: [
+                        Text(
+                          memory ? 'RECUERDO' : 'EVENTO IMPORTANTE',
+                          style: TextStyle(
+                            color: color,
+                            fontSize: 11,
+                            letterSpacing: 1.5,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        if (isToday || upcoming)
+                          Text(
+                            isToday ? 'HOY' : 'POR VIVIR',
+                            style: TextStyle(
+                              color: color,
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      DateFormat('dd / MM / yyyy').format(entry.date),
+                      style: TextStyle(color: color, fontSize: 12),
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      entry.title,
+                      style: TextStyle(
+                        fontFamily: 'Georgia',
+                        fontSize: 24,
+                        height: 1.2,
+                        color: _palette.ink,
+                      ),
+                    ),
+                    if (entry.description.trim().isNotEmpty) ...[
+                      const SizedBox(height: 12),
+                      Text(
+                        entry.description,
+                        style: const TextStyle(height: 1.6),
+                      ),
+                    ],
+                    if (entry.imageUrls.length > 1) ...[
+                      const SizedBox(height: 12),
+                      Text(
+                        '${entry.imageUrls.length} fotos en nuestro álbum',
+                        style: TextStyle(color: color, fontSize: 12),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    final rail = SizedBox(
+      width: alternating ? 64 : 44,
+      child: Stack(
+        alignment: Alignment.topCenter,
+        children: [
+          Positioned(
+            top: 0,
+            bottom: 0,
+            child: Container(
+              width: 2,
+              color: color.withValues(alpha: 0.3),
+            ),
+          ),
+          Container(
+            margin: const EdgeInsets.only(top: 20),
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: color,
+              shape: BoxShape.circle,
+              border: Border.all(color: _palette.background, width: 3),
+            ),
+            child: Icon(
+              memory ? Icons.favorite_rounded : Icons.auto_awesome_rounded,
+              color: Colors.white,
+              size: 16,
+            ),
+          ),
+        ],
+      ),
+    );
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: alternating
+            ? [
+                Expanded(child: left ? card : const SizedBox.shrink()),
+                rail,
+                Expanded(child: left ? const SizedBox.shrink() : card),
+              ]
+            : [rail, Expanded(child: card)],
+      ),
+    );
+  }
+
+  void _showGalleryPhoto(AnniversaryMoment photo) {
+    showDialog<void>(
+      context: context,
+      builder: (context) => Dialog(
+        backgroundColor: Colors.black,
+        insetPadding: const EdgeInsets.all(12),
+        child: SizedBox(
+          width: MediaQuery.sizeOf(context).width,
+          height: MediaQuery.sizeOf(context).height * 0.8,
+          child: Stack(
+            children: [
+              InteractiveViewer(
+                child: _MomentPhoto(url: photo.imageUrl, palette: _palette),
+              ),
+              Positioned(
+                top: 4,
+                right: 4,
+                child: IconButton(
+                  tooltip: 'Cerrar foto',
+                  onPressed: () => Navigator.of(context).pop(),
+                  icon: const Icon(Icons.close, color: Colors.white),
+                ),
+              ),
+              Positioned(
+                left: 16,
+                right: 16,
+                bottom: 16,
+                child: Text(
+                  '${photo.title} · ${DateFormat('dd / MM / yyyy').format(photo.date)}',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: Colors.white),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 

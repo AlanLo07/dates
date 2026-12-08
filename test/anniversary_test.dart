@@ -1,4 +1,6 @@
 import 'package:dates/models/anniversary_moment.dart';
+import 'package:dates/models/anniversary_timeline_entry.dart';
+import 'package:dates/models/fecha.dart';
 import 'package:dates/models/recuerdos.dart';
 import 'package:dates/utils/anniversary_progress.dart';
 import 'package:dates/widgets/anniversary/anniversary_presentation.dart';
@@ -32,6 +34,77 @@ void main() {
       expect(after.label, '3 años y 1 mes juntos');
       expect(after.isMonthlyAnniversary, isTrue);
       expect(after.isAnnualAnniversary, isFalse);
+    });
+
+    group('AnniversaryTimelineEntry', () {
+      test('combina por fecha sin duplicar recuerdos por sus fotos', () {
+        final entries = AnniversaryTimelineEntry.fromCalendar(
+          recuerdos: [
+            const Recuerdo(
+              id: 'memory',
+              title: 'Un recuerdo',
+              description: 'Nuestra aventura',
+              date: '12-07-2025',
+              imagesPath: ['first.jpg', 'second.jpg'],
+              imagePath: 'first.jpg',
+            ),
+            const Recuerdo(
+              id: 'no-photo',
+              title: 'Sin foto',
+              description: 'También cuenta',
+              date: '12-07-2025',
+            ),
+          ],
+          eventos: [
+            EventoImportante(
+              id: 'future',
+              title: 'Lo que viene',
+              description: '',
+              date: '18-12-2027',
+            ),
+            EventoImportante(
+              id: 'past',
+              title: 'Un evento',
+              description: '',
+              date: '18-12-2023',
+            ),
+          ],
+        );
+
+        expect(entries.map((entry) => entry.title), [
+          'Un evento',
+          'Un recuerdo',
+          'Sin foto',
+          'Lo que viene',
+        ]);
+        expect(entries[1].imageUrls, ['first.jpg', 'second.jpg']);
+        expect(entries[2].imageUrls, isEmpty);
+        expect(entries.last.kind, AnniversaryEntryKind.event);
+      });
+
+      test('rechaza fechas invalidas de eventos y conserva el estado vacio', () {
+        expect(
+          () => AnniversaryTimelineEntry.fromCalendar(
+            recuerdos: const [],
+            eventos: [
+              EventoImportante(
+                id: 'bad',
+                title: 'Fecha incorrecta',
+                description: '',
+                date: '31-02-2026',
+              ),
+            ],
+          ),
+          throwsFormatException,
+        );
+        expect(
+          AnniversaryTimelineEntry.fromCalendar(
+            recuerdos: const [],
+            eventos: const [],
+          ),
+          isEmpty,
+        );
+      });
     });
 
     test('ajusta meses cortos sin perder el dia original', () {
@@ -136,6 +209,7 @@ void main() {
     required Size size,
     required List<AnniversaryMoment> items,
     double textScale = 1,
+    List<AnniversaryTimelineEntry> timeline = const [],
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
@@ -154,6 +228,7 @@ void main() {
               startDate: DateTime(2023, 12, 18),
               now: DateTime(2026, 12, 18),
               moments: items,
+              timeline: timeline,
             ),
           ),
         ),
@@ -229,5 +304,94 @@ void main() {
     expect(find.text('Escuchar nuestra música'), findsNothing);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('la galeria final muestra solo fotos de recuerdos del calendario', (
+    tester,
+  ) async {
+    final items = [
+      moments.first,
+      AnniversaryMoment(
+        date: DateTime(2025, 6, 12),
+        title: 'Primer recuerdo',
+        description: 'Una foto del calendario.',
+        imageUrl: 'https://example.com/recuerdo-1.jpg',
+        emoji: '\u2764',
+      ),
+      AnniversaryMoment(
+        date: DateTime(2025, 7, 12),
+        title: 'Otro día especial',
+        description: 'Otra foto del calendario.',
+        imageUrl: 'https://example.com/recuerdo-2.jpg',
+        emoji: '\u2764',
+      ),
+    ];
+    await mount(tester, size: const Size(390, 844), items: items);
+
+    await tester.ensureVisible(find.text('03 / FOTOS DE NUESTRO CALENDARIO'));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('anniversary-photo-gallery')), findsOneWidget);
+    expect(find.byKey(const ValueKey('anniversary-gallery-photo-0')), findsOneWidget);
+    expect(find.byKey(const ValueKey('anniversary-gallery-photo-1')), findsOneWidget);
+    expect(find.byKey(const ValueKey('anniversary-gallery-photo-2')), findsNothing);
+    expect(find.text('Todavía no hay fotos para mostrar.'), findsNothing);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('linea del tiempo filtra hitos y marca hoy y el futuro', (
+    tester,
+  ) async {
+    final timeline = [
+      AnniversaryTimelineEntry(
+        date: DateTime(2025, 6, 12),
+        title: 'Recuerdo del camino',
+        description: 'Una historia que vale la pena recordar.',
+        kind: AnniversaryEntryKind.memory,
+      ),
+      AnniversaryTimelineEntry(
+        date: DateTime(2026, 12, 18),
+        title: 'Celebración de hoy',
+        description: '',
+        kind: AnniversaryEntryKind.event,
+      ),
+      AnniversaryTimelineEntry(
+        date: DateTime(2027, 1, 18),
+        title: 'Nuestro próximo hito',
+        description: '',
+        kind: AnniversaryEntryKind.event,
+      ),
+    ];
+    for (final size in [const Size(320, 700), const Size(1280, 900)]) {
+      await mount(
+        tester,
+        size: size,
+        items: const [],
+        timeline: timeline,
+        textScale: 2,
+      );
+      final title = find.text('Nuestra línea del tiempo.');
+      await tester.ensureVisible(title);
+      await tester.pumpAndSettle();
+      expect(find.text('Recuerdo del camino'), findsOneWidget);
+      expect(find.text('HOY'), findsOneWidget);
+      expect(find.text('POR VIVIR'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+
+      await tester.ensureVisible(find.widgetWithText(ChoiceChip, 'Eventos'));
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Eventos'));
+      await tester.pumpAndSettle();
+      expect(find.text('Recuerdo del camino'), findsNothing);
+      expect(find.text('Celebración de hoy'), findsOneWidget);
+
+      await tester.ensureVisible(find.widgetWithText(ChoiceChip, 'Recuerdos'));
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Recuerdos'));
+      await tester.pumpAndSettle();
+      expect(find.text('Recuerdo del camino'), findsOneWidget);
+      expect(find.text('Nuestro próximo hito'), findsNothing);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+    }
   });
 }
