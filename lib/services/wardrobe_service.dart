@@ -34,7 +34,7 @@ class WardrobeService {
     String? baseUrl,
   }) : _client = client ?? http.Client(),
        _uploadClient = uploadClient ?? raw_http.Client(),
-       _baseUrl = (baseUrl ?? ApiConfig.wardrobeBaseUrl).trim();
+       _baseUrl = (baseUrl ?? ApiConfig.baseUrl).trim();
 
   static const _jsonHeaders = {
     'Content-Type': 'application/json; charset=UTF-8',
