@@ -33,6 +33,7 @@ import 'wedding/wedding.dart';
 import 'notesboard_screen.dart';
 
 import 'home/widgets/home_mascot_bubble.dart';
+import 'wardrobe/wardrobe_screen.dart';
 
 const String _heroImageUrl =
     'https://planes-crud-stack-images-052869941322.s3.us-east-2.amazonaws.com/assets/beso.jpeg';
@@ -581,8 +582,24 @@ class _HomeScreenState extends State<HomeScreen> {
                             stagger: _kListStagger,
                           ),
                           const SizedBox(height: 14),
-                          HomeWeeklyQuestionsCard(
+                          HomeMenuCard(
                             index: 12,
+                            emoji: '👕',
+                            icon: Icons.checkroom_rounded,
+                            title: 'Nuestro armario',
+                            subtitle: 'Ropa que tenemos y conjuntos al azar',
+                            destination: const WardrobeScreen(),
+                            gradientColors: const [
+                              Color(0xFF80CBC4),
+                              Color(0xFF388E8E),
+                            ],
+                            fadeDuration: _kFadeDuration,
+                            slideDuration: _kSlideDuration,
+                            stagger: _kListStagger,
+                          ),
+                          const SizedBox(height: 14),
+                          HomeWeeklyQuestionsCard(
+                            index: 13,
                             fadeDuration: _kFadeDuration,
                             slideDuration: _kSlideDuration,
                             stagger: _kListStagger,

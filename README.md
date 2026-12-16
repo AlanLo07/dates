@@ -95,6 +95,39 @@ flutter test test/surprise_gifts_test.dart test/surprise_gifts_widget_test.dart
 flutter analyze lib/models/surprise_gift.dart lib/services/surprise_gifts_service.dart lib/services/upload_service.dart lib/screens/anniversary
 ```
 
+## Nuestro armario
+
+El armario compartido se conecta a la API independiente `WardrobeApi`; su URL
+se configura al compilar Flutter Web con
+`--dart-define=WARDROBE_API_BASE_URL=https://<url-de-wardrobe-api>`.
+No se reutiliza por defecto la URL de Citas. Sin esta variable, la pantalla
+muestra un error de configuracion y no envia solicitudes.
+La infraestructura también debe incluir el origen real de la app en
+`WardrobeAllowedOrigins` y habilitar los headers API y CORS de S3 definidos
+por el backend.
+
+- El cliente reutiliza la sesion Dates para API Gateway. La subida directa a
+  S3 se hace sin reenviar el JWT y solo con los headers del permiso temporal.
+- Los metadatos de prendas se consultan por paginas; los filtros múltiples
+  viajan como valores separados por comas. Las mutaciones incluyen
+  `Idempotency-Key`; editar y eliminar incluyen `If-Match` con la version.
+- Las imágenes se seleccionan como JPEG, PNG o WebP hasta 5 MiB. El backend
+  valida y procesa la imagen. Flutter solicita URLs autorizadas al backend y
+  no las guarda en almacenamiento persistente.
+- Según la decisión del backend, las imágenes finales son públicas: cualquiera
+  que conozca su URL puede conservar una copia y la eliminación no revoca
+  copias externas.
+- La generación aleatoria se ejecuta en Flutter y requiere superior, inferior
+  y calzado, o prenda de una pieza y calzado. Abrigo y accesorios son opcionales;
+  el generador no analiza compatibilidad estética ni guarda historial.
+
+Validacion enfocada:
+
+```cmd
+flutter test test/wardrobe_test.dart
+flutter analyze lib/models/wardrobe_item.dart lib/services/wardrobe_service.dart lib/utils/wardrobe_outfit_generator.dart lib/screens/wardrobe
+```
+
 ## Checklists de las citas
 
 Al crear o editar una cita en el calendario se puede seleccionar un checklist

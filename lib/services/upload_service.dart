@@ -18,6 +18,9 @@ class UploadService {
   factory UploadService() => _instance;
   UploadService._internal();
 
+  /// Abre el selector de imagen sin subirla, para flujos con URL firmada propia.
+  Future<PickedImage?> pickImageForWardrobe() => platform.pickImage();
+
   final String _uploadEndpoint =
       '${ApiConfig.baseUrl.replaceFirst(RegExp(r'/+$'), '')}${ApiConfig.uploadPath}';
 

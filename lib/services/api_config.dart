@@ -3,6 +3,9 @@
 class ApiConfig {
   static const String baseUrl =
       'https://ujq4e9csj9.execute-api.us-east-2.amazonaws.com/';
+  static const String wardrobeBaseUrl = String.fromEnvironment(
+    'WARDROBE_API_BASE_URL',
+  );
 
   // Rutas de cada recurso
   static const String citasPath = '/planes';
