@@ -95,29 +95,11 @@ class AuthService {
   Future<bool> isSessionValid() async {
     try {
       debugPrint('🔵 [AuthService] isSessionValid: validando sesión');
-      final accessToken = await _storage.read(key: _accessTokenKey);
-
-      // Si no hay token, la sesión no es válida
-      if (accessToken == null || accessToken.isEmpty) {
-        debugPrint('🟡 [AuthService] isSessionValid: sin token de acceso');
-        sessionState.value = false;
-        return false;
-      }
-
-      final expiresAtRaw = await _storage.read(key: _expiresAtKey);
-      final expiresAt = DateTime.tryParse(expiresAtRaw ?? '');
-
-      // Verificar que el token no haya expirado
-      if (expiresAt == null) {
-        debugPrint('🟡 [AuthService] isSessionValid: sin fecha de expiración');
-        sessionState.value = false;
-        return false;
-      }
-
-      final isValid = DateTime.now().add(_expiryMargin).isBefore(expiresAt);
+      final accessToken = await getValidAccessToken();
+      final isValid = accessToken != null && accessToken.isNotEmpty;
 
       if (!isValid) {
-        debugPrint('🟡 [AuthService] isSessionValid: token expirado');
+        debugPrint('🟡 [AuthService] isSessionValid: sin sesión válida');
       } else {
         debugPrint('🟢 [AuthService] isSessionValid: sesión válida');
       }
